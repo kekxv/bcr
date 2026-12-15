@@ -15,3 +15,5 @@
 `@thorvg//:test_initializer` 运行上游初始化测试。
 
 `@thorvg//:test_patches` 使用上游字体资源验证 OTF 字形和缺字渲染、TTC/OTC 首字体与独立字体的像素一致性、非法集合头拒绝，以及继承不透明颜色时透明 SVG 填充和描边的背景保持。集合数据在测试中由字体资源构造，无需系统字体。CFF2 的必要性结论来自上游解析器检查，此测试未包含 CFF2 字体资源。
+
+字体资源通过 `rlocationpath` 和 Bazel C++ runfiles API 定位，兼容 Windows 默认的 manifest 模式与其他平台的资源目录模式。

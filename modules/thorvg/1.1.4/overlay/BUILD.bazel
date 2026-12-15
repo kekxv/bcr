@@ -227,10 +227,13 @@ cc_test(
         "test/resources/PublicSans-Regular.ttf",
     ],
     env = {
-        "THORVG_TEST_OTF": "$(rootpath test/resources/DMSans.otf)",
-        "THORVG_TEST_TTF": "$(rootpath test/resources/PublicSans-Regular.ttf)",
+        "THORVG_TEST_OTF": "$(rlocationpath test/resources/DMSans.otf)",
+        "THORVG_TEST_TTF": "$(rlocationpath test/resources/PublicSans-Regular.ttf)",
     },
     includes = ["test"],
     linkstatic = True,
-    deps = [":thorvg"],
+    deps = [
+        ":thorvg",
+        "@bazel_tools//tools/cpp/runfiles",
+    ],
 )

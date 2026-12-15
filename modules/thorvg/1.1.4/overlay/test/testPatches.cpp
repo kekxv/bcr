@@ -1,4 +1,5 @@
 #include "catch.hpp"
+#include "tools/cpp/runfiles/runfiles.h"
 #include <thorvg.h>
 #include <algorithm>
 #include <cstdlib>
@@ -23,7 +24,15 @@ std::vector<char> fontData(const char* variable)
 {
     auto path = std::getenv(variable);
     REQUIRE(path);
-    std::ifstream file(path, std::ios::binary);
+    std::string error;
+    std::unique_ptr<bazel::tools::cpp::runfiles::Runfiles> runfiles(
+        bazel::tools::cpp::runfiles::Runfiles::CreateForTest(BAZEL_CURRENT_REPOSITORY, &error));
+    INFO("runfiles: " << error);
+    REQUIRE(runfiles);
+    auto resolved = runfiles->Rlocation(path);
+    INFO("font resource: " << path << ", resolved path: " << resolved);
+    REQUIRE_FALSE(resolved.empty());
+    std::ifstream file(resolved, std::ios::binary);
     REQUIRE(file.is_open());
     return {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
 }
