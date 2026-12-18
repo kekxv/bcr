@@ -70,6 +70,7 @@ diff --git a/src/modules/sfnt/tvgSfntLoader.cpp b/src/modules/sfnt/tvgSfntLoader
              return Result::Success;
  #else
              return Result::NonSupport;
+diff --git a/src/modules/sfnt/tvgTtfReader.cpp b/src/modules/sfnt/tvgTtfReader.cpp
 --- a/src/modules/sfnt/tvgTtfReader.cpp
 +++ b/src/modules/sfnt/tvgTtfReader.cpp
 @@ -286,7 +286,11 @@

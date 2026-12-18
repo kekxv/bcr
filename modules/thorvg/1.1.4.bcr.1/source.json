@@ -9,7 +9,7 @@
   },
   "patches": {
     "thorvg-cff-freetype.patch": "sha256-BE5UjkVvPhuxk4mNOZb3IcnsZqpZMUDowr4zjI4u/+0=",
-    "thorvg-font-collections.patch": "sha256-awW6LA3/dhV4kZShVUeHW5KrRaWWuizcEpfoP9x2O8Y=",
+    "thorvg-font-collections.patch": "sha256-onpisSYfQ2LvBaFlPUorMXVB35shFT5kKfFtWe7f0VQ=",
     "thorvg-svg-transparent-paint.patch": "sha256-c4b2MpkL2M1ibUrY8IJzNTV5T8O63BWEurkSXjsRDlg="
   },
   "patch_strip": 1
