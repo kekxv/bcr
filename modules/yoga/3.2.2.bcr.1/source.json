@@ -1,0 +1,16 @@
+{
+  "integrity": "sha256-w75284zey1LwRiYZ9N+eXDB9ovqk0i7UXFSdcuudzw4=",
+  "strip_prefix": "yoga-3.2.2",
+  "url": "https://github.com/react/yoga/archive/refs/tags/v3.2.2.tar.gz",
+  "overlay": {
+    "benchmark/BUILD.bazel": "sha256-lkGz46HlWqTzfUqMqC5G4MEc4aOSBSXxTkBKOvRyHmk=",
+    "tests/BUILD.bazel": "sha256-gAN0fMHfw+QXsuVKKT8cfm5q+f0elYf0DgZSU5mVPgo=",
+    "yoga/BUILD.bazel": "sha256-jPKTFFKfR0PWvcbycBpBpTobcba1G3eSW6oTaQzTCk0=",
+    "BUILD.bazel": "sha256-hdkjrI8Ruhx2qJ+Xkc9cPNzUh3HUu/WoKJIJH8/qTeY=",
+    "MODULE.bazel": "sha256-CP9DfFMfzVyQJBA0sCgRVJYZtaAdhU7hWDL7sylWSpI="
+  },
+  "patches": {
+    "yoga-cpp17-compat.patch": "sha256-hmPNyeM1IWqvVANl2nH3Mwxi8wUM9IP68K0pevvHcwE="
+  },
+  "patch_strip": 1
+}
