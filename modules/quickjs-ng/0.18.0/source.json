@@ -1,0 +1,14 @@
+{
+  "integrity": "sha256-KLzYmqNoP9KpRlN+XOPxHMRrXL8zg8dWGq7z31/58d0=",
+  "strip_prefix": "quickjs-0.18.0",
+  "url": "https://github.com/quickjs-ng/quickjs/archive/refs/tags/v0.18.0.tar.gz",
+  "overlay": {
+    "BUILD.bazel": "sha256-7hphbh18IkHKmAxL44RImGV/aw/lcWDZcXdU7yY5c3M=",
+    "MODULE.bazel": "sha256-Jo1w7EIe6pl28BLvUy90iS3EJPq4Cq0MW3hLGuVGyJQ="
+  },
+  "patches": {
+    "0001-gc-memory-limit.patch": "sha256-2Fr+MM2q24FeMhDYVB/EWA98Qtjn0fNIXcdHLgl3KeI=",
+    "0002-timer-deadline-order.patch": "sha256-quH00G596u8ir5P0nvDdOpe5uyPgeY3KAsc4dn1tKeA="
+  },
+  "patch_strip": 1
+}

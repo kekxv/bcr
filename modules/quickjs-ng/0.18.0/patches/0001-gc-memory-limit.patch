@@ -1,0 +1,16 @@
+--- a/quickjs.c
++++ b/quickjs.c
+@@ -1598,5 +1598,13 @@
+         JS_RunGC(rt);
+         rt->malloc_gc_threshold = rt->malloc_state.malloc_size +
+             (rt->malloc_state.malloc_size >> 1);
++        /* Leave allocation headroom below the hard limit. With a large live
++           set the 1.5x threshold can otherwise exceed the limit, preventing
++           collection of unreachable cycles before allocations start failing. */
++        if (rt->malloc_state.malloc_limit) {
++            size_t ceiling = rt->malloc_state.malloc_limit - (rt->malloc_state.malloc_limit >> 3);
++            if (rt->malloc_gc_threshold > ceiling)
++                rt->malloc_gc_threshold = ceiling;
++        }
+     }
+ }
