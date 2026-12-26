@@ -25,14 +25,29 @@ _COMMON_SRCS = glob([
     "simpleble/src/backends/simulator/core/*.cpp",
     "simpleble/src/backends/dongl/*.cpp",
     "simpleble/src/backends/dongl/serial/*.cpp",
-    "simpleble/src/backends/dongl/protocol/*.pb.c",
     "simpleble/src/Config.cpp",
     "simpleble/src/Error.cpp",
     "simpleble/src/Exceptions.cpp",
     "simpleble/src/Logging.cpp",
     "simpleble/src/Utils.cpp",
-    "dependencies/internal/src/nanopb/*.c",
 ])
+
+cc_library(
+    name = "simpleble_c_sources",
+    srcs = glob([
+        "simpleble/src/backends/dongl/protocol/*.pb.c",
+        "dependencies/internal/src/nanopb/*.c",
+    ]),
+    hdrs = glob([
+        "simpleble/src/backends/dongl/protocol/*.pb.h",
+        "dependencies/internal/include/nanopb/*.h",
+    ]),
+    includes = [
+        "dependencies/internal/include",
+        "simpleble/src/backends/dongl",
+    ],
+    visibility = ["//visibility:private"],
+)
 
 _INCLUDES = [
     "simpleble/include",
@@ -133,7 +148,7 @@ cc_library(
     deps = select({
         ":linux": ["@dbus//:dbus"],
         "//conditions:default": [],
-    }),
+    }) + [":simpleble_c_sources"],
 )
 
 objc_library(
