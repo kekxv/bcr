@@ -1,0 +1,10 @@
+{
+  "url": "https://github.com/simpleble/simpleble/releases/download/v1.5.1/simplepyble-1.5.1.tar.gz",
+  "integrity": "sha256-zamSs7Sz9NYpvOhSWiUgIAdjLidomh3wEQJbdoPIUEY=",
+  "strip_prefix": "simplepyble-1.5.1",
+  "overlay": {
+    "BUILD.bazel": "sha256-DNBJ+d4ehzSERsb9TnR+0ngmIrX35I8e/zpyKnR4qYY=",
+    "MODULE.bazel": "sha256-mIuJSKWNj73ntHyDE8/ZNQu8ZazIofAvPCFTNK8u+fs=",
+    "simpleble/include/simpleble/export.h": "sha256-z1md0e9BiHS9CR0MLbFqSvMmBmZPEJ5kTVcmDpGkeKs="
+  }
+}
