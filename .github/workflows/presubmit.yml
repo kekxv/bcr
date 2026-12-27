@@ -199,6 +199,15 @@ jobs:
           echo "exit_code=$exit_code" >> "$GITHUB_OUTPUT"
           exit $exit_code
 
+      - name: Check file formats
+        if: steps.validate.outcome == 'success'
+        run: |
+          uv run --frozen --group ci python .github/scripts/presubmit.py \
+            --base-ref "$BASE_REF" \
+            --skip-checks source-integrity-check module-dot-bazel-check presubmit-yaml-check attestations-check url-stability-check
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha }}
+
       - name: Output results to Job Summary
         if: always()
         run: |
@@ -377,7 +386,7 @@ jobs:
           enable-cache: true
 
       - name: Setup Bazel
-        uses: bazel-contrib/setup-bazel@f3f50ea6791b9b0f4c4eeabba4507422426462f5 # v0.9.1
+        uses: bazel-contrib/setup-bazel@8bc6ddac975ebef113cfe6cb85e674c178007515 # main (Node 24)
         with:
           bazelisk-version: '1.20.0'
 
@@ -391,13 +400,6 @@ jobs:
         id: check-platform
         run: |
           uv run --frozen --group ci python .github/scripts/check_platform_needed.py --platform ${{ matrix.platform }} --changes-json changes.json
-
-      - name: Check module formats before Bazel build
-        if: steps.check-platform.outputs.needed == 'true'
-        run: |
-          uv run --frozen --group ci python .github/scripts/presubmit.py \
-            --base-ref "${{ github.event.pull_request.base.sha }}" \
-            --skip-checks source-integrity-check module-dot-bazel-check presubmit-yaml-check attestations-check url-stability-check
 
       - name: Run Bazel tests for ${{ matrix.platform }}
         if: steps.check-platform.outputs.needed == 'true'

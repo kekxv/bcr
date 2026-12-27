@@ -329,8 +329,10 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn('actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5', workflow)
         self.assertIn('actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8', workflow)
         self.assertNotIn('autocrlf:', workflow)
-        format_pos = workflow.index('Check module formats before Bazel build')
-        bazel_pos = workflow.index('Run Bazel tests for')
+        validate_pos = workflow.index('- name: Run all validations')
+        format_pos = workflow.index('- name: Check file formats')
+        bazel_pos = workflow.index('  bazel-test:')
+        self.assertLess(validate_pos, format_pos)
         self.assertLess(format_pos, bazel_pos)
 
     def test_skip_workflow_never_interpolates_comment_body(self):
