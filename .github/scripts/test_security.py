@@ -27,6 +27,7 @@ from run_bazel_tests import (
     shutdown_bazel,
     validate_bazel_flags,
     validate_target,
+    write_step_summary,
 )
 
 
@@ -79,6 +80,20 @@ class SafePathTests(unittest.TestCase):
 
 
 class RenderingAndBazelTests(unittest.TestCase):
+    def test_bazel_failures_are_written_as_markdown_summary(self):
+        with tempfile.TemporaryDirectory() as directory:
+            summary = Path(directory) / 'summary.md'
+            with mock.patch.dict(os.environ, {'GITHUB_STEP_SUMMARY': str(summary)}):
+                write_step_summary(
+                    'windows', [], ['simpleble@1.5.1: build'], [],
+                    [('simpleble@1.5.1: build', ['error C2059: syntax error'])],
+                )
+            content = summary.read_text()
+            self.assertIn('### Bazel 测试结果：`windows`', content)
+            self.assertIn('#### Bazel 错误详情', content)
+            self.assertIn('```text', content)
+            self.assertIn('error C2059: syntax error', content)
+
     def test_presubmit_report_separates_failed_checks(self):
         checker = PresubmitChecker()
         checker.results = {
@@ -140,6 +155,24 @@ class RenderingAndBazelTests(unittest.TestCase):
             extract_bazel_errors(output),
             ['ERROR: build failed', 'file.cpp(10): error C2338: add /utf-8'],
         )
+
+    def test_extracts_starlark_traceback_context(self):
+        output = (
+            'ERROR: Traceback (most recent call last):\n'
+            '  File "BUILD.bazel", line 10, in <toplevel>\n'
+            'Error in fail:\n'
+            '  The rule must be loaded explicitly.\n'
+            'INFO: Finished loading\n'
+            'Unrelated output\n'
+            'ERROR: Target not declared\n'
+        )
+        self.assertEqual(extract_bazel_errors(output), [
+            'ERROR: Traceback (most recent call last):',
+            'File "BUILD.bazel", line 10, in <toplevel>',
+            'Error in fail:',
+            'The rule must be loaded explicitly.',
+            'ERROR: Target not declared',
+        ])
 
     @mock.patch('run_bazel_tests.subprocess.run')
     def test_shutdown_uses_requested_bazelisk_version(self, run):
@@ -291,6 +324,17 @@ class NetworkTests(unittest.TestCase):
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_presubmit_uses_node24_actions_and_checks_format_before_bazel(self):
+        workflow = (SCRIPT_DIR.parent / 'workflows' / 'presubmit.yml').read_text()
+        self.assertIn('actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5', workflow)
+        self.assertIn('actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8', workflow)
+        self.assertNotIn('autocrlf:', workflow)
+        validate_pos = workflow.index('- name: Run all validations')
+        format_pos = workflow.index('- name: Check file formats')
+        bazel_pos = workflow.index('  bazel-test:')
+        self.assertLess(validate_pos, format_pos)
+        self.assertLess(format_pos, bazel_pos)
+
     def test_skip_workflow_never_interpolates_comment_body(self):
         workflow = (SCRIPT_DIR.parent / 'workflows' / 'skip_check.yml').read_text()
         self.assertNotIn('${{ github.event.comment.body }}', workflow)

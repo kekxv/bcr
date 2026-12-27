@@ -1,0 +1,18 @@
+{
+  "homepage": "https://github.com/simpleble/simpleble",
+  "maintainers": [
+    {
+      "email": "caesar@kekxv.com",
+      "github": "kekxv",
+      "name": "kekxv",
+      "github_user_id": 15551108
+    }
+  ],
+  "repository": [
+    "github:simpleble/simpleble"
+  ],
+  "versions": [
+    "1.5.1"
+  ],
+  "yanked_versions": {}
+}

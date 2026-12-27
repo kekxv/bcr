@@ -73,9 +73,13 @@ def extract_bazel_errors(output: str, limit: int = 20) -> list[str]:
   """Extract concise, de-duplicated error lines from Bazel output."""
   errors = []
   seen = set()
+  in_traceback = False
   for raw_line in output.splitlines():
     line = raw_line.strip()
-    if not line or not any(pattern.search(line) for pattern in BAZEL_ERROR_PATTERNS):
+    if re.match(r'^(?:ERROR|WARNING|INFO|DEBUG):', line):
+      in_traceback = line.startswith('ERROR: Traceback')
+    if not line or not (
+        in_traceback or any(pattern.search(line) for pattern in BAZEL_ERROR_PATTERNS)):
       continue
     if line not in seen:
       seen.add(line)
@@ -89,6 +93,45 @@ def extract_bazel_errors(output: str, limit: int = 20) -> list[str]:
   # tail so the summary still contains actionable information.
   tail = [line.strip() for line in output.splitlines() if line.strip()]
   return tail[-5:]
+
+
+def write_step_summary(platform: str, passed: list[str], failed: list[str],
+                       skipped: list[str], bazel_failures: list[tuple[str, list[str]]]):
+  """Write a valid Markdown summary for the current platform job."""
+  summary_path = os.environ.get('GITHUB_STEP_SUMMARY')
+  if not summary_path:
+    return
+
+  def inline(value: str) -> str:
+    return str(value).replace('\\', '\\\\').replace('`', '\\`').replace('|', '\\|').replace('\n', ' ')
+
+  def code_fence(errors: list[str]) -> str:
+    longest = max((len(match.group(0)) for error in errors
+                   for match in re.finditer(r'`+', error)), default=0)
+    return '`' * max(3, longest + 1)
+
+  lines = [f'### Bazel 测试结果：`{inline(platform)}`', '', '| 状态 | 数量 |',
+           '| :--- | ---: |', f'| ✅ 通过 | {len(passed)} |',
+           f'| ❌ 失败 | {len(failed)} |', f'| ⏭️ 跳过 | {len(skipped)} |', '']
+  if failed:
+    lines.extend(['#### 失败项', ''])
+    lines.extend(f'- `{inline(item)}`' for item in failed)
+    lines.append('')
+    if bazel_failures:
+      lines.extend(['#### Bazel 错误详情', ''])
+      for label, errors in bazel_failures:
+        lines.append(f'**{inline(label)}**')
+        lines.append('')
+        fence = code_fence(errors)
+        lines.append(f'{fence}text')
+        lines.extend(errors or ['Bazel command failed without diagnostics.'])
+        lines.extend([fence, ''])
+  else:
+    lines.append('✅ 所有测试通过。')
+    lines.append('')
+
+  with open(summary_path, 'a', encoding='utf-8') as summary:
+    summary.write('\n'.join(lines) + '\n')
 
 
 def run_bazel_command(cmd: list[str], cwd: Path, env: dict[str, str]):
@@ -565,9 +608,11 @@ def run_bazel_tests(platform: str, changes_json_path: str = None, registry_path:
         print(f"  {label}")
         for error in errors:
           print(f"    {error}")
+    write_step_summary(platform, passed, failed, skipped, bazel_failures)
     return 1
   else:
     print(f"\n[PASS] All tests passed!")
+    write_step_summary(platform, passed, failed, skipped, bazel_failures)
     return 0
 
 
