@@ -30,7 +30,7 @@ _COMMON_SRCS = glob([
     "simpleble/src/Error.cpp",
     "simpleble/src/Exceptions.cpp",
     "simpleble/src/Logging.cpp",
-    "simpleble/src/Utils.cpp",
+    "simpleble/src/UtilsOverlay.cpp",
 ])
 
 cc_library(
