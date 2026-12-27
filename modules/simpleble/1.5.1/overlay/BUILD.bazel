@@ -86,29 +86,34 @@ cc_library(
         ]),
         "//conditions:default": [],
     }),
-    hdrs = glob([
-        "simpleble/include/**/*.h",
-        "simpleble/src/**/*.h",
-        "simpleble/src/**/*.hpp",
-        "simplebluez/include/**/*.h",
-        "simplebluez/include/**/*.hpp",
-        "simplebluez/src/**/*.h",
-        "simplebluez/src/**/*.hpp",
-        "simpledbus/include/**/*.h",
-        "simpledbus/include/**/*.hpp",
-        "simpledbus/src/**/*.h",
-        "simpledbus/src/**/*.hpp",
-        "dependencies/external/**/*.h",
-        "dependencies/external/**/*.hpp",
-        "dependencies/internal/include/**/*.h",
-        "dependencies/internal/include/**/*.hpp",
-    ], allow_empty = True),
-    includes = _INCLUDES + select({
-        ":linux": [
-            "simplebluez/include",
-            "simpledbus/include",
+    hdrs = glob(
+        [
+            "simpleble/include/**/*.h",
+            "simpleble/src/**/*.h",
+            "simpleble/src/**/*.hpp",
+            "simplebluez/include/**/*.h",
+            "simplebluez/include/**/*.hpp",
+            "simplebluez/src/**/*.h",
+            "simplebluez/src/**/*.hpp",
+            "simpledbus/include/**/*.h",
+            "simpledbus/include/**/*.hpp",
+            "simpledbus/src/**/*.h",
+            "simpledbus/src/**/*.hpp",
+            "dependencies/external/**/*.h",
+            "dependencies/external/**/*.hpp",
+            "dependencies/internal/include/**/*.h",
+            "dependencies/internal/include/**/*.hpp",
         ],
-        "//conditions:default": [],
+        allow_empty = True,
+    ),
+    copts = select({
+        ":windows": [
+            "/std:c++20",
+            "/utf-8",
+            "/D_WIN32_WINNT=0x0A00",
+            "/D_USE_MATH_DEFINES",
+        ],
+        "//conditions:default": ["-std=c++17"],
     }),
     defines = [
         "SIMPLEBLE_BACKEND_DONGL=1",
@@ -137,16 +142,23 @@ cc_library(
         ],
         "//conditions:default": [],
     }),
-    copts = select({
-        ":windows": ["/std:c++20", "/utf-8", "/D_WIN32_WINNT=0x0A00", "/D_USE_MATH_DEFINES", "/USIMPLEBLE_VERSION"],
-        "//conditions:default": ["-std=c++17"],
+    includes = _INCLUDES + select({
+        ":linux": [
+            "simplebluez/include",
+            "simpledbus/include",
+        ],
+        "//conditions:default": [],
     }),
     linkopts = select({
-        ":windows": ["setupapi.lib", "windowsapp.lib", "runtimeobject.lib"],
+        ":windows": [
+            "setupapi.lib",
+            "windowsapp.lib",
+            "runtimeobject.lib",
+        ],
         "//conditions:default": [],
     }),
     deps = select({
-        ":linux": ["@dbus//:dbus"],
+        ":linux": ["@dbus"],
         "//conditions:default": [],
     }) + [":simpleble_c_sources"],
 )
@@ -155,33 +167,43 @@ objc_library(
     name = "simpleble_macos",
     srcs = glob(["simpleble/src/backends/macos/*.mm"]),
     hdrs = glob(["simpleble/src/backends/macos/*.h"]),
+    copts = [
+        "-fobjc-arc",
+        "-std=c++17",
+    ],
     includes = _INCLUDES + ["simpleble/src/backends/macos"],
-    copts = ["-fobjc-arc", "-std=c++17"],
     linkopts = [
         "-framework Foundation",
         "-framework CoreBluetooth",
         "-framework IOBluetooth",
         "-framework IOKit",
     ],
-    deps = [":simpleble_core"],
     visibility = ["//visibility:private"],
+    deps = [":simpleble_core"],
 )
 
 cc_library(
     name = "simpleble",
-    hdrs = glob([
-        "simpleble/include/**/*.h",
-        "simpleble/src/**/*.h",
-        "simpleble/src/**/*.hpp",
-        "dependencies/external/**/*.h",
-        "dependencies/external/**/*.hpp",
-        "dependencies/internal/include/**/*.h",
-        "dependencies/internal/include/**/*.hpp",
-    ], allow_empty = True),
-    includes = ["simpleble/include", "dependencies/external", "dependencies/internal/include"],
+    hdrs = glob(
+        [
+            "simpleble/include/**/*.h",
+            "simpleble/src/**/*.h",
+            "simpleble/src/**/*.hpp",
+            "dependencies/external/**/*.h",
+            "dependencies/external/**/*.hpp",
+            "dependencies/internal/include/**/*.h",
+            "dependencies/internal/include/**/*.hpp",
+        ],
+        allow_empty = True,
+    ),
+    includes = [
+        "dependencies/external",
+        "dependencies/internal/include",
+        "simpleble/include",
+    ],
+    visibility = ["//visibility:public"],
     deps = [":simpleble_core"] + select({
         ":macos": [":simpleble_macos"],
         "//conditions:default": [],
     }),
-    visibility = ["//visibility:public"],
 )

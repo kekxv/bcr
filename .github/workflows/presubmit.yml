@@ -201,12 +201,36 @@ jobs:
 
       - name: Check file formats
         if: steps.validate.outcome == 'success'
-        run: |
-          uv run --frozen --group ci python .github/scripts/presubmit.py \
-            --base-ref "$BASE_REF" \
-            --skip-checks source-integrity-check module-dot-bazel-check presubmit-yaml-check attestations-check url-stability-check
+        shell: bash
         env:
-          BASE_REF: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.sha || format('origin/{0}', github.event.repository.default_branch) }}
+        run: |
+          files="$RUNNER_TEMP/buildifier-files"
+          git diff --name-only -z --diff-filter=ACMRT "$BASE_REF...HEAD" -- \
+            ':(glob)**/BUILD' ':(glob)**/BUILD.bazel' ':(glob)**/*.bzl' \
+            ':(glob)**/MODULE.bazel' ':(glob)**/WORKSPACE' ':(glob)**/WORKSPACE.bazel' > "$files"
+          if [ ! -s "$files" ]; then
+            echo "No changed Bazel files to check."
+            exit 0
+          fi
+
+          buildifier="$RUNNER_TEMP/buildifier"
+          curl --fail --silent --show-error --location \
+            --output "$buildifier" \
+            https://github.com/bazel-contrib/buildtools/releases/download/v10.3.0/buildifier-linux-amd64
+          echo "5593d3228f4b1d81a43d6f9672dccd9c09bb760352e5c990250475f03f541e0a  $buildifier" | sha256sum --check
+          chmod +x "$buildifier"
+
+          log="$RUNNER_TEMP/buildifier.log"
+          if ! xargs -0 "$buildifier" -mode=check -- < "$files" 2>&1 | tee "$log"; then
+            {
+              echo "### ❌ Bazel 文件格式检查失败"
+              echo
+              sed 's/^/    /' "$log"
+              echo
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
 
       - name: Output results to Job Summary
         if: always()
