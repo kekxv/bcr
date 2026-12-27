@@ -5,7 +5,6 @@
   "overlay": {
     "BUILD.bazel": "sha256-9eOS2YiLP88sfBEunbzJF32xf1qoThwRtaITUXv4jKI=",
     "MODULE.bazel": "sha256-mIuJSKWNj73ntHyDE8/ZNQu8ZazIofAvPCFTNK8u+fs=",
-    "simpleble/include/simpleble/export.h": "sha256-z1md0e9BiHS9CR0MLbFqSvMmBmZPEJ5kTVcmDpGkeKs=",
-    "BUILD": "sha256-9eOS2YiLP88sfBEunbzJF32xf1qoThwRtaITUXv4jKI="
+    "simpleble/include/simpleble/export.h": "sha256-z1md0e9BiHS9CR0MLbFqSvMmBmZPEJ5kTVcmDpGkeKs="
   }
 }

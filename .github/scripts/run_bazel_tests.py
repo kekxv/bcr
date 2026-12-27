@@ -73,9 +73,13 @@ def extract_bazel_errors(output: str, limit: int = 20) -> list[str]:
   """Extract concise, de-duplicated error lines from Bazel output."""
   errors = []
   seen = set()
+  in_traceback = False
   for raw_line in output.splitlines():
     line = raw_line.strip()
-    if not line or not any(pattern.search(line) for pattern in BAZEL_ERROR_PATTERNS):
+    if re.match(r'^(?:ERROR|WARNING|INFO|DEBUG):', line):
+      in_traceback = line.startswith('ERROR: Traceback')
+    if not line or not (
+        in_traceback or any(pattern.search(line) for pattern in BAZEL_ERROR_PATTERNS)):
       continue
     if line not in seen:
       seen.add(line)

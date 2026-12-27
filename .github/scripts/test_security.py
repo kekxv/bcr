@@ -141,6 +141,24 @@ class RenderingAndBazelTests(unittest.TestCase):
             ['ERROR: build failed', 'file.cpp(10): error C2338: add /utf-8'],
         )
 
+    def test_extracts_starlark_traceback_context(self):
+        output = (
+            'ERROR: Traceback (most recent call last):\n'
+            '  File "BUILD.bazel", line 10, in <toplevel>\n'
+            'Error in fail:\n'
+            '  The rule must be loaded explicitly.\n'
+            'INFO: Finished loading\n'
+            'Unrelated output\n'
+            'ERROR: Target not declared\n'
+        )
+        self.assertEqual(extract_bazel_errors(output), [
+            'ERROR: Traceback (most recent call last):',
+            'File "BUILD.bazel", line 10, in <toplevel>',
+            'Error in fail:',
+            'The rule must be loaded explicitly.',
+            'ERROR: Target not declared',
+        ])
+
     @mock.patch('run_bazel_tests.subprocess.run')
     def test_shutdown_uses_requested_bazelisk_version(self, run):
         env = create_bazel_environment('8.x')
