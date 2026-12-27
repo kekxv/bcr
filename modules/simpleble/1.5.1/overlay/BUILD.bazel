@@ -138,7 +138,7 @@ cc_library(
         "//conditions:default": [],
     }),
     copts = select({
-        ":windows": ["/std:c++20", "/utf-8", "/D_WIN32_WINNT=0x0A00", "/D_USE_MATH_DEFINES"],
+        ":windows": ["/std:c++20", "/utf-8", "/D_WIN32_WINNT=0x0A00", "/D_USE_MATH_DEFINES", "/USIMPLEBLE_VERSION"],
         "//conditions:default": ["-std=c++17"],
     }),
     linkopts = select({

@@ -3,7 +3,7 @@
   "integrity": "sha256-zamSs7Sz9NYpvOhSWiUgIAdjLidomh3wEQJbdoPIUEY=",
   "strip_prefix": "simplepyble-1.5.1",
   "overlay": {
-    "BUILD.bazel": "sha256-m4jeq4f3KIUuwCZEXnGP5evjYDEAXY5CanSJt8/ormM=",
+    "BUILD.bazel": "sha256-ZTL9C0rdj3aFQrtjOYXwy3+F4SjAZAo1Gs0HRpGRtUk=",
     "MODULE.bazel": "sha256-TgTX612pV3/5U0JafI872tB/Rbo09xZKhVdJYvsIPLI=",
     "simpleble/include/simpleble/export.h": "sha256-z1md0e9BiHS9CR0MLbFqSvMmBmZPEJ5kTVcmDpGkeKs=",
     "simpleble/src/UtilsOverlay.cpp": "sha256-MP3Lx8NDCJRPFhX4Ez3Ahpn6G1Lf/kw3R4mFxbaF8Uc="
