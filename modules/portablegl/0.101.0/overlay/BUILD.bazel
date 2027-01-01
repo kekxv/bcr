@@ -1,0 +1,20 @@
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+cc_library(
+    name = "portablegl",
+    srcs = ["portablegl_impl.cc"],
+    hdrs = ["portablegl.h"],
+    includes = ["."],
+    linkopts = select({
+        "@platforms//os:linux": ["-lm"],
+        "//conditions:default": [],
+    }),
+    visibility = ["//visibility:public"],
+)
+
+cc_test(
+    name = "portablegl_smoke_test",
+    size = "small",
+    srcs = ["portablegl_smoke_test.cc"],
+    deps = [":portablegl"],
+)
