@@ -1,0 +1,18 @@
+{
+  "homepage": "https://github.com/rswinkle/PortableGL",
+  "maintainers": [
+    {
+      "email": "caesar@kekxv.com",
+      "github": "kekxv",
+      "name": "kekxv",
+      "github_user_id": 15551108
+    }
+  ],
+  "repository": [
+    "github:rswinkle/PortableGL"
+  ],
+  "versions": [
+    "0.101.0"
+  ],
+  "yanked_versions": {}
+}
