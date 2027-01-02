@@ -1,0 +1,1 @@
+#error "opencv-mobile: unsupported platform. Supported targets: Linux x86_64/aarch64/armv7, macOS x86_64/arm64, Windows x86_64/x86/arm64; select a board with --define=opencv_mobile_board=licheerv-nano|luckfox-pico|milkv-duo|yuzuki-lizard."

@@ -1,0 +1,62 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "opencv_headers",
+    hdrs = glob([
+        "opencv2.framework/Versions/A/Headers/**/*.h",
+        "opencv2.framework/Versions/A/Headers/**/*.hpp",
+    ]),
+    include_prefix = "opencv2",
+    strip_include_prefix = "opencv2.framework/Versions/A/Headers",
+)
+
+cc_library(
+    name = "core",
+    srcs = ["libopencv2.a"],
+    deps = [":opencv_headers"],
+)
+
+cc_library(
+    name = "geometry",
+    deps = [":core"],
+)
+
+cc_library(
+    name = "imgproc",
+    deps = [":core"],
+)
+
+cc_library(
+    name = "photo",
+    deps = [":core"],
+)
+
+cc_library(
+    name = "features",
+    deps = [":core"],
+)
+
+cc_library(
+    name = "highgui",
+    deps = [":core"],
+)
+
+cc_library(
+    name = "video",
+    deps = [":core"],
+)
+
+cc_library(
+    name = "opencv",
+    deps = [
+        ":core",
+        ":features",
+        ":geometry",
+        ":highgui",
+        ":imgproc",
+        ":photo",
+        ":video",
+    ],
+)
