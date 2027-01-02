@@ -1,0 +1,364 @@
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+config_setting(
+    name = "windows_msvc",
+    flag_values = {"@bazel_tools//tools/cpp:compiler": "msvc-cl"},
+)
+
+# Compiler flags mirror options.txt (ENABLE_FAST_MATH=ON, C++17, -fsigned-char)
+# and OpenCVCompilerOptions.cmake.
+_COPTS_UNIX = [
+    "-std=c++17",
+    "-fsigned-char",
+    "-ffast-math",
+    "-fno-finite-math-only",
+    "-fno-strict-aliasing",
+    "-Wno-deprecated-declarations",
+]
+
+_COPTS_WINDOWS_MSVC = [
+    "/std:c++17",
+    "/EHa",
+    "/fp:fast",
+    "/openmp",
+    "/bigobj",
+    "/wd4018",
+    "/wd4100",
+    "/wd4127",
+    "/wd4244",
+    "/wd4267",
+    "/wd4324",
+    "/wd4456",
+    "/wd4457",
+    "/wd4458",
+    "/wd4459",
+    "/wd4505",
+    "/wd4702",
+    "/wd4996",
+]
+
+_COPTS_WINDOWS_OTHER = _COPTS_UNIX + ["-fopenmp"]
+
+_COPTS = select({
+    ":windows_msvc": _COPTS_WINDOWS_MSVC,
+    "@platforms//os:windows": _COPTS_WINDOWS_OTHER,
+    "@platforms//os:linux": _COPTS_UNIX + ["-fopenmp"],
+    "//conditions:default": _COPTS_UNIX,
+})
+
+_LOCAL_DEFINES = [
+    "NDEBUG",
+    "__OPENCV_BUILD=1",
+    "_USE_MATH_DEFINES",
+    "__STDC_CONSTANT_MACROS",
+    "__STDC_LIMIT_MACROS",
+    "__STDC_FORMAT_MACROS",
+] + select({
+    "@platforms//os:windows": [
+        "_WIN32_WINNT=0x0601",
+        "HAVE_MALLOC_H=1",
+        "HAVE_WIN32_ALIGNED_MALLOC=1",
+    ],
+    "@platforms//os:linux": [
+        "HAVE_MALLOC_H=1",
+        "HAVE_OPENMP=1",
+        "HAVE_POSIX_MEMALIGN=1",
+    ],
+    "@platforms//os:macos": [
+        "HAVE_POSIX_MEMALIGN=1",
+    ],
+    "//conditions:default": [
+        "HAVE_POSIX_MEMALIGN=1",
+    ],
+}) + select({
+    ":windows_msvc": ["HAVE_OPENMP=1"],
+    "@platforms//os:windows": ["HAVE_OPENMP=1"],
+    "//conditions:default": [],
+})
+
+_WINDOWS_LINKOPTS = [
+    "comctl32.lib",
+    "gdi32.lib",
+    "ole32.lib",
+    "setupapi.lib",
+    "user32.lib",
+    "ws2_32.lib",
+]
+
+_LINKOPTS = select({
+    ":windows_msvc": _WINDOWS_LINKOPTS,
+    "@platforms//os:windows": _WINDOWS_LINKOPTS + ["-fopenmp"],
+    "@platforms//os:linux": [
+        "-fopenmp",
+        "-lpthread",
+        "-ldl",
+        "-lm",
+        "-lrt",
+    ],
+    "//conditions:default": [],
+})
+
+cc_library(
+    name = "opencv_config",
+    hdrs = glob(
+        ["generated/**"],
+        allow_empty = True,
+    ),
+    includes = [
+        "generated",
+        "generated/opencv2",
+    ],
+)
+
+cc_library(
+    name = "core",
+    srcs = glob(
+        [
+            "modules/core/src/**/*.cpp",
+            "modules/core/src/**/*.h",
+            "modules/core/src/**/*.hpp",
+        ],
+        allow_empty = True,
+    ) + glob(
+        [
+            "modules/core/3rdparty/**/*.h",
+            "modules/core/3rdparty/**/*.hpp",
+        ],
+        allow_empty = True,
+    ),
+    hdrs = glob(
+        [
+            "modules/core/include/**/*.h",
+            "modules/core/include/**/*.hpp",
+        ],
+        allow_empty = True,
+    ),
+    copts = _COPTS,
+    includes = ["modules/core/include"],
+    linkopts = _LINKOPTS,
+    linkstatic = True,
+    local_defines = _LOCAL_DEFINES,
+    deps = [":opencv_config"],
+)
+
+cc_library(
+    name = "geometry",
+    srcs = glob(
+        [
+            "modules/geometry/src/**/*.cpp",
+            "modules/geometry/src/**/*.h",
+            "modules/geometry/src/**/*.hpp",
+        ],
+        allow_empty = True,
+    ),
+    hdrs = glob(
+        [
+            "modules/geometry/include/**/*.h",
+            "modules/geometry/include/**/*.hpp",
+        ],
+        allow_empty = True,
+    ),
+    copts = _COPTS,
+    includes = ["modules/geometry/include"],
+    linkstatic = True,
+    local_defines = _LOCAL_DEFINES,
+    deps = [":core"],
+)
+
+cc_library(
+    name = "imgproc",
+    srcs = glob(
+        [
+            "modules/imgproc/src/**/*.cpp",
+            "modules/imgproc/src/**/*.h",
+            "modules/imgproc/src/**/*.hpp",
+        ],
+        allow_empty = True,
+        exclude = [
+            "modules/imgproc/src/corner.avx.cpp",
+            "modules/imgproc/src/imgwarp.avx2.cpp",
+            "modules/imgproc/src/imgwarp.lasx.cpp",
+            "modules/imgproc/src/imgwarp.sse4_1.cpp",
+            "modules/imgproc/src/resize.avx2.cpp",
+            "modules/imgproc/src/resize.lasx.cpp",
+            "modules/imgproc/src/resize.sse4_1.cpp",
+        ],
+    ),
+    hdrs = glob(
+        [
+            "modules/imgproc/include/**/*.h",
+            "modules/imgproc/include/**/*.hpp",
+        ],
+        allow_empty = True,
+    ),
+    copts = _COPTS,
+    includes = ["modules/imgproc/include"],
+    linkstatic = True,
+    local_defines = _LOCAL_DEFINES,
+    deps = [
+        ":core",
+        ":geometry",
+    ],
+)
+
+cc_library(
+    name = "photo",
+    srcs = glob(
+        [
+            "modules/photo/src/**/*.cpp",
+            "modules/photo/src/**/*.h",
+            "modules/photo/src/**/*.hpp",
+        ],
+        allow_empty = True,
+    ),
+    hdrs = glob(
+        [
+            "modules/photo/include/**/*.h",
+            "modules/photo/include/**/*.hpp",
+        ],
+        allow_empty = True,
+    ),
+    copts = _COPTS,
+    includes = ["modules/photo/include"],
+    linkstatic = True,
+    local_defines = _LOCAL_DEFINES,
+    deps = [
+        ":core",
+        ":geometry",
+        ":imgproc",
+    ],
+)
+
+cc_library(
+    name = "features",
+    srcs = glob(
+        [
+            "modules/features/src/**/*.cpp",
+            "modules/features/src/**/*.h",
+            "modules/features/src/**/*.hpp",
+        ],
+        allow_empty = True,
+        exclude = [
+            "modules/features/src/fast.avx2.cpp",
+        ],
+    ) + glob(
+        [
+            "modules/features/3rdparty/**/*.h",
+            "modules/features/3rdparty/**/*.hpp",
+        ],
+        allow_empty = True,
+    ),
+    hdrs = glob(
+        [
+            "modules/features/include/**/*.h",
+            "modules/features/include/**/*.hpp",
+        ],
+        allow_empty = True,
+    ),
+    copts = _COPTS,
+    includes = ["modules/features/include"],
+    linkstatic = True,
+    local_defines = _LOCAL_DEFINES,
+    deps = [
+        ":core",
+        ":geometry",
+        ":imgproc",
+    ],
+)
+
+cc_library(
+    name = "video",
+    srcs = glob(
+        [
+            "modules/video/src/**/*.cpp",
+            "modules/video/src/**/*.h",
+            "modules/video/src/**/*.hpp",
+        ],
+        allow_empty = True,
+    ),
+    hdrs = glob(
+        [
+            "modules/video/include/**/*.h",
+            "modules/video/include/**/*.hpp",
+        ],
+        allow_empty = True,
+    ),
+    copts = _COPTS,
+    includes = ["modules/video/include"],
+    linkstatic = True,
+    local_defines = _LOCAL_DEFINES,
+    deps = [
+        ":core",
+        ":features",
+        ":geometry",
+        ":imgproc",
+    ],
+)
+
+cc_library(
+    name = "highgui",
+    srcs = [
+        "modules/highgui/src/exif.cpp",
+        "modules/highgui/src/highgui.cpp",
+        "modules/highgui/src/kanna_rotate.cpp",
+        "modules/highgui/src/nms.cpp",
+        "modules/highgui/src/videocapture.cpp",
+        "modules/highgui/src/videowriter.cpp",
+    ] + select({
+        "@platforms//os:linux": [
+            "modules/highgui/src/capture_v4l2.cpp",
+            "modules/highgui/src/display_fb.cpp",
+            "modules/highgui/src/writer_http.cpp",
+        ],
+        "@platforms//os:windows": [
+            "modules/highgui/src/display_win32.cpp",
+        ],
+        "//conditions:default": [],
+    }) + glob(
+        [
+            "modules/highgui/src/**/*.h",
+            "modules/highgui/src/**/*.hpp",
+        ],
+        allow_empty = True,
+    ),
+    hdrs = glob(
+        [
+            "modules/highgui/include/**/*.h",
+            "modules/highgui/include/**/*.hpp",
+        ],
+        allow_empty = True,
+    ),
+    copts = _COPTS,
+    includes = ["modules/highgui/include"],
+    linkstatic = True,
+    local_defines = _LOCAL_DEFINES,
+    deps = [
+        ":core",
+        ":geometry",
+        ":imgproc",
+    ],
+)
+
+cc_library(
+    name = "opencv",
+    hdrs = ["include/opencv2/opencv.hpp"],
+    includes = ["include"],
+    deps = [
+        ":core",
+        ":features",
+        ":geometry",
+        ":highgui",
+        ":imgproc",
+        ":photo",
+        ":video",
+    ],
+)
+
+cc_test(
+    name = "smoke_test",
+    srcs = ["smoke_test.cc"],
+    linkstatic = True,
+    deps = [":opencv"],
+)
