@@ -1,0 +1,72 @@
+diff --git a/src/modules/sfnt/tvgSfntReader.h b/src/modules/sfnt/tvgSfntReader.h
+--- a/src/modules/sfnt/tvgSfntReader.h
++++ b/src/modules/sfnt/tvgSfntReader.h
+@@ -49,6 +49,7 @@
+ {
+     uint8_t* data = nullptr;
+     uint32_t size = 0;
++    uint32_t directoryOffset = 0;
+ 
+     struct
+     {
+diff --git a/src/modules/sfnt/tvgSfntReader.cpp b/src/modules/sfnt/tvgSfntReader.cpp
+--- a/src/modules/sfnt/tvgSfntReader.cpp
++++ b/src/modules/sfnt/tvgSfntReader.cpp
+@@ -37,9 +37,10 @@
+ 
+ uint32_t SfntReader::table(const char* tag) const
+ {
+-    auto tableCnt = u16(4);
+-    if (!validate(12, (uint32_t)tableCnt * 16)) return 0;
+-    auto match = bsearch(tag, data + 12, tableCnt, 16, cmpu32);
++    auto tableCnt = u16(directoryOffset + 4);
++    auto records = directoryOffset + 12;
++    if (!validate(records, (uint32_t)tableCnt * 16)) return 0;
++    auto match = bsearch(tag, data + records, tableCnt, 16, cmpu32);
+     if (!match) {
+         TVGLOG("SFNT", "No searching table = %s", tag);
+         return 0;
+@@ -211,7 +212,7 @@
+ 
+ Result SfntReader::header()
+ {
+-    if (!validate(0, 12)) return Result::InvalidArguments;
++    if (!validate(directoryOffset, 12)) return Result::InvalidArguments;
+ 
+     // header
+     auto head = table("head");
+diff --git a/src/modules/sfnt/tvgSfntLoader.cpp b/src/modules/sfnt/tvgSfntLoader.cpp
+--- a/src/modules/sfnt/tvgSfntLoader.cpp
++++ b/src/modules/sfnt/tvgSfntLoader.cpp
+@@ -492,10 +492,22 @@
+ Result SfntLoader::gen(uint8_t* data, uint32_t size, SfntReader*& out)
+ {
+     if (size > 4) {
+-        auto type = uint32_t(data[0] << 24 | data[1] << 16 | data[2] << 8 | data[3]);
++        auto readTag = [](const uint8_t* p) {
++            return uint32_t(p[0]) << 24 | uint32_t(p[1]) << 16 |
++                   uint32_t(p[2]) << 8 | uint32_t(p[3]);
++        };
++        uint32_t offset = 0;
++        auto type = readTag(data);
++        if (type == 0x74746366) {  // TTC/OTC: use the first face
++            if (size < 16 || readTag(data + 8) == 0) return Result::InvalidArguments;
++            offset = readTag(data + 12);
++            if (offset > size - 12) return Result::InvalidArguments;
++            type = readTag(data + offset);
++        }
+         if (type == 0x00010000 || type == 0x74727565) {  // ttf (scalable font)
+ #ifdef THORVG_TTF_LOADER_SUPPORT
+             out = new TtfReader(data, size);
++            out->directoryOffset = offset;
+             return Result::Success;
+ #else
+             return Result::NonSupport;
+@@ -503,6 +515,7 @@
+         } else if (type == 0x4F54544F) {  // otf (OTTO)
+ #ifdef THORVG_OTF_LOADER_SUPPORT
+             out = new OtfReader(data, size);
++            out->directoryOffset = offset;
+             return Result::Success;
+ #else
+             return Result::NonSupport;

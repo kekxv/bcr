@@ -1,0 +1,291 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "x64_opencv_headers",
+    hdrs = glob([
+        "x64/include/opencv2/**/*.h",
+        "x64/include/opencv2/**/*.hpp",
+    ]),
+    strip_include_prefix = "x64/include",
+)
+
+cc_library(
+    name = "x64_core",
+    srcs = ["x64/x64/vc17/staticlib/opencv_core510.lib"],
+    linkopts = [
+        "comctl32.lib",
+        "gdi32.lib",
+        "ole32.lib",
+        "setupapi.lib",
+        "user32.lib",
+        "ws2_32.lib",
+    ],
+    deps = [
+        ":x64_opencv_headers",
+    ],
+)
+
+cc_library(
+    name = "x64_geometry",
+    srcs = ["x64/x64/vc17/staticlib/opencv_geometry510.lib"],
+    deps = [
+        ":x64_core",
+    ],
+)
+
+cc_library(
+    name = "x64_imgproc",
+    srcs = ["x64/x64/vc17/staticlib/opencv_imgproc510.lib"],
+    deps = [
+        ":x64_core",
+        ":x64_geometry",
+    ],
+)
+
+cc_library(
+    name = "x64_photo",
+    srcs = ["x64/x64/vc17/staticlib/opencv_photo510.lib"],
+    deps = [
+        ":x64_core",
+        ":x64_geometry",
+        ":x64_imgproc",
+    ],
+)
+
+cc_library(
+    name = "x64_features",
+    srcs = ["x64/x64/vc17/staticlib/opencv_features510.lib"],
+    deps = [
+        ":x64_core",
+        ":x64_geometry",
+        ":x64_imgproc",
+    ],
+)
+
+cc_library(
+    name = "x64_highgui",
+    srcs = ["x64/x64/vc17/staticlib/opencv_highgui510.lib"],
+    deps = [
+        ":x64_core",
+        ":x64_geometry",
+        ":x64_imgproc",
+    ],
+)
+
+cc_library(
+    name = "x64_video",
+    srcs = ["x64/x64/vc17/staticlib/opencv_video510.lib"],
+    deps = [
+        ":x64_core",
+        ":x64_features",
+        ":x64_geometry",
+        ":x64_imgproc",
+    ],
+)
+
+cc_library(
+    name = "x64_opencv",
+    deps = [
+        ":x64_core",
+        ":x64_features",
+        ":x64_geometry",
+        ":x64_highgui",
+        ":x64_imgproc",
+        ":x64_photo",
+        ":x64_video",
+    ],
+)
+
+cc_library(
+    name = "x86_opencv_headers",
+    hdrs = glob([
+        "x86/include/opencv2/**/*.h",
+        "x86/include/opencv2/**/*.hpp",
+    ]),
+    strip_include_prefix = "x86/include",
+)
+
+cc_library(
+    name = "x86_core",
+    srcs = ["x86/x86/vc17/staticlib/opencv_core510.lib"],
+    linkopts = [
+        "comctl32.lib",
+        "gdi32.lib",
+        "ole32.lib",
+        "setupapi.lib",
+        "user32.lib",
+        "ws2_32.lib",
+    ],
+    deps = [
+        ":x86_opencv_headers",
+    ],
+)
+
+cc_library(
+    name = "x86_geometry",
+    srcs = ["x86/x86/vc17/staticlib/opencv_geometry510.lib"],
+    deps = [
+        ":x86_core",
+    ],
+)
+
+cc_library(
+    name = "x86_imgproc",
+    srcs = ["x86/x86/vc17/staticlib/opencv_imgproc510.lib"],
+    deps = [
+        ":x86_core",
+        ":x86_geometry",
+    ],
+)
+
+cc_library(
+    name = "x86_photo",
+    srcs = ["x86/x86/vc17/staticlib/opencv_photo510.lib"],
+    deps = [
+        ":x86_core",
+        ":x86_geometry",
+        ":x86_imgproc",
+    ],
+)
+
+cc_library(
+    name = "x86_features",
+    srcs = ["x86/x86/vc17/staticlib/opencv_features510.lib"],
+    deps = [
+        ":x86_core",
+        ":x86_geometry",
+        ":x86_imgproc",
+    ],
+)
+
+cc_library(
+    name = "x86_highgui",
+    srcs = ["x86/x86/vc17/staticlib/opencv_highgui510.lib"],
+    deps = [
+        ":x86_core",
+        ":x86_geometry",
+        ":x86_imgproc",
+    ],
+)
+
+cc_library(
+    name = "x86_video",
+    srcs = ["x86/x86/vc17/staticlib/opencv_video510.lib"],
+    deps = [
+        ":x86_core",
+        ":x86_features",
+        ":x86_geometry",
+        ":x86_imgproc",
+    ],
+)
+
+cc_library(
+    name = "x86_opencv",
+    deps = [
+        ":x86_core",
+        ":x86_features",
+        ":x86_geometry",
+        ":x86_highgui",
+        ":x86_imgproc",
+        ":x86_photo",
+        ":x86_video",
+    ],
+)
+
+cc_library(
+    name = "arm64_opencv_headers",
+    hdrs = glob([
+        "arm64/include/opencv2/**/*.h",
+        "arm64/include/opencv2/**/*.hpp",
+    ]),
+    strip_include_prefix = "arm64/include",
+)
+
+cc_library(
+    name = "arm64_core",
+    srcs = ["arm64/ARM64/vc17/staticlib/opencv_core510.lib"],
+    linkopts = [
+        "comctl32.lib",
+        "gdi32.lib",
+        "ole32.lib",
+        "setupapi.lib",
+        "user32.lib",
+        "ws2_32.lib",
+    ],
+    deps = [
+        ":arm64_opencv_headers",
+    ],
+)
+
+cc_library(
+    name = "arm64_geometry",
+    srcs = ["arm64/ARM64/vc17/staticlib/opencv_geometry510.lib"],
+    deps = [
+        ":arm64_core",
+    ],
+)
+
+cc_library(
+    name = "arm64_imgproc",
+    srcs = ["arm64/ARM64/vc17/staticlib/opencv_imgproc510.lib"],
+    deps = [
+        ":arm64_core",
+        ":arm64_geometry",
+    ],
+)
+
+cc_library(
+    name = "arm64_photo",
+    srcs = ["arm64/ARM64/vc17/staticlib/opencv_photo510.lib"],
+    deps = [
+        ":arm64_core",
+        ":arm64_geometry",
+        ":arm64_imgproc",
+    ],
+)
+
+cc_library(
+    name = "arm64_features",
+    srcs = ["arm64/ARM64/vc17/staticlib/opencv_features510.lib"],
+    deps = [
+        ":arm64_core",
+        ":arm64_geometry",
+        ":arm64_imgproc",
+    ],
+)
+
+cc_library(
+    name = "arm64_highgui",
+    srcs = ["arm64/ARM64/vc17/staticlib/opencv_highgui510.lib"],
+    deps = [
+        ":arm64_core",
+        ":arm64_geometry",
+        ":arm64_imgproc",
+    ],
+)
+
+cc_library(
+    name = "arm64_video",
+    srcs = ["arm64/ARM64/vc17/staticlib/opencv_video510.lib"],
+    deps = [
+        ":arm64_core",
+        ":arm64_features",
+        ":arm64_geometry",
+        ":arm64_imgproc",
+    ],
+)
+
+cc_library(
+    name = "arm64_opencv",
+    deps = [
+        ":arm64_core",
+        ":arm64_features",
+        ":arm64_geometry",
+        ":arm64_highgui",
+        ":arm64_imgproc",
+        ":arm64_photo",
+        ":arm64_video",
+    ],
+)

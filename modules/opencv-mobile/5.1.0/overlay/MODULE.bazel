@@ -1,0 +1,89 @@
+module(
+    name = "opencv-mobile",
+    version = "5.1.0",
+)
+
+bazel_dep(name = "platforms", version = "1.0.0")
+bazel_dep(name = "rules_cc", version = "0.2.18")
+
+http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+
+http_archive(
+    name = "ocvm_linux_x86_64",
+    build_file = "//:prebuilt_linux_glibc.BUILD.bazel",
+    integrity = "sha256-brJFFn3BYJQwZNz93Z+vhY5k4JJUXp13KOhjxgPiwcc=",
+    strip_prefix = "opencv-mobile-5.1.0-ubuntu-2204",
+    type = "zip",
+    url = "https://github.com/nihui/opencv-mobile/releases/download/v38/opencv-mobile-5.1.0-ubuntu-2204.zip",
+)
+
+http_archive(
+    name = "ocvm_linux_aarch64",
+    build_file = "//:prebuilt_linux_aarch64.BUILD.bazel",
+    integrity = "sha256-psZOthsEtB9JxO9CpOw3rXDI/LH1lO7uM8S/HgEGHaE=",
+    strip_prefix = "opencv-mobile-5.1.0-debian-bookworm-aarch64",
+    type = "zip",
+    url = "https://github.com/nihui/opencv-mobile/releases/download/v38/opencv-mobile-5.1.0-debian-bookworm-aarch64.zip",
+)
+
+http_archive(
+    name = "ocvm_linux_armv7",
+    build_file = "//:prebuilt_linux_glibc.BUILD.bazel",
+    integrity = "sha256-7f9Eq59LXu3M3gj8v6N7hbsX/tmD31cjWHkPfEcZOfo=",
+    strip_prefix = "opencv-mobile-5.1.0-debian-bookworm-arm",
+    type = "zip",
+    url = "https://github.com/nihui/opencv-mobile/releases/download/v38/opencv-mobile-5.1.0-debian-bookworm-arm.zip",
+)
+
+http_archive(
+    name = "ocvm_windows",
+    build_file = "//:prebuilt_windows.BUILD.bazel",
+    integrity = "sha256-U42dY0BaqsU3ObIp7n/zosSzlF8BK/vHr5WDvz4nhmA=",
+    strip_prefix = "opencv-mobile-5.1.0-windows-vs2022",
+    type = "zip",
+    url = "https://github.com/nihui/opencv-mobile/releases/download/v38/opencv-mobile-5.1.0-windows-vs2022.zip",
+)
+
+http_archive(
+    name = "ocvm_licheerv_nano",
+    build_file = "//:prebuilt_linux_board.BUILD.bazel",
+    integrity = "sha256-gPDR4bGPPEbh1J9vgLWwNrcBEKbreyk8mfLBm9IMvk4=",
+    strip_prefix = "opencv-mobile-5.1.0-licheerv-nano",
+    type = "zip",
+    url = "https://github.com/nihui/opencv-mobile/releases/download/v38/opencv-mobile-5.1.0-licheerv-nano.zip",
+)
+
+http_archive(
+    name = "ocvm_luckfox_pico",
+    build_file = "//:prebuilt_linux_board.BUILD.bazel",
+    integrity = "sha256-5PtrAbYOuQHXNYVit+11Nw5U/e5b5nysssfIdgS2hZ4=",
+    strip_prefix = "opencv-mobile-5.1.0-luckfox-pico",
+    type = "zip",
+    url = "https://github.com/nihui/opencv-mobile/releases/download/v38/opencv-mobile-5.1.0-luckfox-pico.zip",
+)
+
+http_archive(
+    name = "ocvm_milkv_duo",
+    build_file = "//:prebuilt_linux_board.BUILD.bazel",
+    integrity = "sha256-AqdOk1s0OQGEauOQg61Eqz0RBN8kqzAcaFOIuyY5LPw=",
+    strip_prefix = "opencv-mobile-5.1.0-milkv-duo",
+    type = "zip",
+    url = "https://github.com/nihui/opencv-mobile/releases/download/v38/opencv-mobile-5.1.0-milkv-duo.zip",
+)
+
+http_archive(
+    name = "ocvm_yuzuki_lizard",
+    build_file = "//:prebuilt_linux_board.BUILD.bazel",
+    integrity = "sha256-kuhNvX8Qiwdtn1s5LE5AUl3uF9dzWJI3WK4iC/6ISb0=",
+    strip_prefix = "opencv-mobile-5.1.0-yuzuki-lizard",
+    type = "zip",
+    url = "https://github.com/nihui/opencv-mobile/releases/download/v38/opencv-mobile-5.1.0-yuzuki-lizard.zip",
+)
+
+macos_prebuilt = use_repo_rule("//:prebuilt.bzl", "macos_prebuilt")
+
+macos_prebuilt(
+    name = "ocvm_macos",
+    integrity = "sha256-Tx99i79G45cdS+0zg0Zt/7cnBWZU0XNwW1qGP9+zeT4=",
+    url = "https://github.com/nihui/opencv-mobile/releases/download/v38/opencv-mobile-5.1.0-macos.zip",
+)

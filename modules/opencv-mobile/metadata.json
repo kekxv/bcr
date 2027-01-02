@@ -1,0 +1,19 @@
+{
+  "homepage": "https://github.com/nihui/opencv-mobile",
+  "maintainers": [
+    {
+      "email": "caesar@kekxv.com",
+      "github": "kekxv",
+      "name": "kekxv",
+      "github_user_id": 15551108
+    }
+  ],
+  "repository": [
+    "github:nihui/opencv-mobile"
+  ],
+  "versions": [
+    "5.1.0",
+    "5.1.0.bcr.1"
+  ],
+  "yanked_versions": {}
+}

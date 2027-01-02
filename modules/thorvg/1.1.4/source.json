@@ -1,0 +1,16 @@
+{
+    "integrity": "sha256-tEjYigBRc+VtZo17qgiSW2VWlYkib3PyFGd1sPeWzmw=",
+    "strip_prefix": "thorvg-1.1.4",
+    "url": "https://github.com/thorvg/thorvg/releases/download/v1.1.4/thorvg-1.1.4.tar.xz",
+    "overlay": {
+        "BUILD.bazel": "sha256-jmrxk51Mr4bRWiGzmwY3/wlJ4Zjx30kmCSLa2ApYVzU=",
+        "MODULE.bazel": "sha256-lJltwx7RGoVrAVgYktxHoIVCHbVMHQKYD57AqiZavPE=",
+        "test/testPatches.cpp": "sha256-jKMDhNUkzGjrOuGhHfKiCxtunZ5A+k+mvsBQ8j4T9Fw="
+    },
+    "patches": {
+        "thorvg-cff-freetype.patch": "sha256-BE5UjkVvPhuxk4mNOZb3IcnsZqpZMUDowr4zjI4u/+0=",
+        "thorvg-font-collections.patch": "sha256-dvO9fcQZ6AqGXdGiC+OfM/3J/XdN26CZjM5/Bqz+fvg=",
+        "thorvg-svg-transparent-paint.patch": "sha256-c4b2MpkL2M1ibUrY8IJzNTV5T8O63BWEurkSXjsRDlg="
+    },
+    "patch_strip": 1
+}

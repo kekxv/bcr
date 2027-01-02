@@ -1,0 +1,14 @@
+diff --git a/src/modules/svg/tvgSvgLoader.cpp b/src/modules/svg/tvgSvgLoader.cpp
+--- a/src/modules/svg/tvgSvgLoader.cpp
++++ b/src/modules/svg/tvgSvgLoader.cpp
+@@ -974,8 +974,8 @@
+ //https://www.w3.org/TR/SVGTiny12/painting.html#SpecifyingPaint
+ static void _handlePaintAttr(SvgPaint* paint, const char* value)
+ {
+-    if (STR_AS(value, "none")) {
+-        //No paint property
++    if (STR_AS(value, "none") || strcasecmp(value, "transparent") == 0) {
++        // Transparent paint contributes no pixels, regardless of inherited paint opacity.
+         paint->none = true;
+         return;
+     }

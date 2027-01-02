@@ -1,0 +1,17 @@
+matrix:
+  platform:
+    - ubuntu2404
+    - ubuntu2404_arm64
+    - macos
+    - windows
+  bazel: [7.x, 8.x]
+
+tasks:
+  verify_targets:
+    name: Build opencv-mobile and run smoke test
+    platform: ${{ platform }}
+    bazel: ${{ bazel }}
+    build_targets:
+      - '@opencv-mobile//:opencv'
+    test_targets:
+      - '@opencv-mobile//:smoke_test'

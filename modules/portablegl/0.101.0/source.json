@@ -1,0 +1,12 @@
+{
+  "url": "https://github.com/rswinkle/PortableGL/archive/refs/tags/0.101.0.tar.gz",
+  "integrity": "sha256-A8suG0VSpm1NQscfT2xETf6cgOMwky6Quq71voMz6Q8=",
+  "strip_prefix": "PortableGL-0.101.0",
+  "patch_strip": 0,
+  "overlay": {
+    "BUILD.bazel": "sha256-oB7NSh5y4KinDiN8DoQbWtaXYz4EeyXSkJyIWjVGX/A=",
+    "MODULE.bazel": "sha256-r/E6LrbElGvSN7m0wPHWnfc8ZgbrAvHGmIQbgnzuYRQ=",
+    "portablegl_impl.cc": "sha256-BAGDTBqqFcN3T3jbVaIpCQWCGWzt9n+Fjy0856Tp0X0=",
+    "portablegl_smoke_test.cc": "sha256-rHYVQcW2ikU5Ljo+N/11RcLl8GExft1JKq8sBHA18aA="
+  }
+}

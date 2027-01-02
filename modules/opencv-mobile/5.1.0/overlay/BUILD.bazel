@@ -1,0 +1,327 @@
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+# Select a board variant with, for example:
+#   --define=opencv_mobile_board=licheerv-nano
+# Supported values: licheerv-nano, luckfox-pico, milkv-duo, yuzuki-lizard.
+# Without this define, the host target platform (OS/CPU) selects the prebuilt.
+exports_files([
+    "prebuilt_linux_aarch64.BUILD.bazel",
+    "prebuilt_linux_board.BUILD.bazel",
+    "prebuilt_linux_glibc.BUILD.bazel",
+    "prebuilt_macos.BUILD.bazel",
+    "prebuilt_windows.BUILD.bazel",
+])
+
+config_setting(
+    name = "board_licheerv_nano",
+    define_values = {"opencv_mobile_board": "licheerv-nano"},
+)
+
+config_setting(
+    name = "board_luckfox_pico",
+    define_values = {"opencv_mobile_board": "luckfox-pico"},
+)
+
+config_setting(
+    name = "board_milkv_duo",
+    define_values = {"opencv_mobile_board": "milkv-duo"},
+)
+
+config_setting(
+    name = "board_yuzuki_lizard",
+    define_values = {"opencv_mobile_board": "yuzuki-lizard"},
+)
+
+config_setting(
+    name = "config_linux_x86_64",
+    constraint_values = [
+        "@platforms//cpu:x86_64",
+        "@platforms//os:linux",
+    ],
+)
+
+config_setting(
+    name = "config_linux_aarch64",
+    constraint_values = [
+        "@platforms//cpu:aarch64",
+        "@platforms//os:linux",
+    ],
+)
+
+config_setting(
+    name = "config_linux_armv7",
+    constraint_values = [
+        "@platforms//cpu:arm",
+        "@platforms//os:linux",
+    ],
+)
+
+config_setting(
+    name = "config_macos",
+    constraint_values = [
+        "@platforms//os:macos",
+    ],
+)
+
+config_setting(
+    name = "config_windows_x64",
+    constraint_values = [
+        "@platforms//cpu:x86_64",
+        "@platforms//os:windows",
+    ],
+)
+
+config_setting(
+    name = "config_windows_x86",
+    constraint_values = [
+        "@platforms//cpu:x86_32",
+        "@platforms//os:windows",
+    ],
+)
+
+config_setting(
+    name = "config_windows_arm64",
+    constraint_values = [
+        "@platforms//cpu:arm64",
+        "@platforms//os:windows",
+    ],
+)
+
+_BOARD_PLATFORMS = [
+    (":board_licheerv_nano", "@ocvm_licheerv_nano", ""),
+    (":board_luckfox_pico", "@ocvm_luckfox_pico", ""),
+    (":board_milkv_duo", "@ocvm_milkv_duo", ""),
+    (":board_yuzuki_lizard", "@ocvm_yuzuki_lizard", ""),
+]
+
+_GENERIC_PLATFORMS = [
+    (":config_linux_x86_64", "@ocvm_linux_x86_64", ""),
+    (":config_linux_aarch64", "@ocvm_linux_aarch64", ""),
+    (":config_linux_armv7", "@ocvm_linux_armv7", ""),
+    (":config_macos", "@ocvm_macos", ""),
+    (":config_windows_x64", "@ocvm_windows", "x64_"),
+    (":config_windows_x86", "@ocvm_windows", "x86_"),
+    (":config_windows_arm64", "@ocvm_windows", "arm64_"),
+]
+
+alias(
+    name = "_generic_opencv",
+    actual = select(dict(
+        [
+            (
+                setting,
+                repo + "//:" + prefix + "opencv",
+            )
+            for setting, repo, prefix in _GENERIC_PLATFORMS
+        ] + [("//conditions:default", ":unsupported_platform")],
+    )),
+)
+
+alias(
+    name = "opencv",
+    actual = select(dict(
+        [
+            (
+                setting,
+                repo + "//:" + prefix + "opencv",
+            )
+            for setting, repo, prefix in _BOARD_PLATFORMS
+        ] + [("//conditions:default", ":_generic_opencv")],
+    )),
+)
+
+alias(
+    name = "_generic_core",
+    actual = select(dict(
+        [
+            (
+                setting,
+                repo + "//:" + prefix + "core",
+            )
+            for setting, repo, prefix in _GENERIC_PLATFORMS
+        ] + [("//conditions:default", ":unsupported_platform")],
+    )),
+)
+
+alias(
+    name = "core",
+    actual = select(dict(
+        [
+            (
+                setting,
+                repo + "//:" + prefix + "core",
+            )
+            for setting, repo, prefix in _BOARD_PLATFORMS
+        ] + [("//conditions:default", ":_generic_core")],
+    )),
+)
+
+alias(
+    name = "_generic_geometry",
+    actual = select(dict(
+        [
+            (
+                setting,
+                repo + "//:" + prefix + "geometry",
+            )
+            for setting, repo, prefix in _GENERIC_PLATFORMS
+        ] + [("//conditions:default", ":unsupported_platform")],
+    )),
+)
+
+alias(
+    name = "geometry",
+    actual = select(dict(
+        [
+            (
+                setting,
+                repo + "//:" + prefix + "geometry",
+            )
+            for setting, repo, prefix in _BOARD_PLATFORMS
+        ] + [("//conditions:default", ":_generic_geometry")],
+    )),
+)
+
+alias(
+    name = "_generic_imgproc",
+    actual = select(dict(
+        [
+            (
+                setting,
+                repo + "//:" + prefix + "imgproc",
+            )
+            for setting, repo, prefix in _GENERIC_PLATFORMS
+        ] + [("//conditions:default", ":unsupported_platform")],
+    )),
+)
+
+alias(
+    name = "imgproc",
+    actual = select(dict(
+        [
+            (
+                setting,
+                repo + "//:" + prefix + "imgproc",
+            )
+            for setting, repo, prefix in _BOARD_PLATFORMS
+        ] + [("//conditions:default", ":_generic_imgproc")],
+    )),
+)
+
+alias(
+    name = "_generic_photo",
+    actual = select(dict(
+        [
+            (
+                setting,
+                repo + "//:" + prefix + "photo",
+            )
+            for setting, repo, prefix in _GENERIC_PLATFORMS
+        ] + [("//conditions:default", ":unsupported_platform")],
+    )),
+)
+
+alias(
+    name = "photo",
+    actual = select(dict(
+        [
+            (
+                setting,
+                repo + "//:" + prefix + "photo",
+            )
+            for setting, repo, prefix in _BOARD_PLATFORMS
+        ] + [("//conditions:default", ":_generic_photo")],
+    )),
+)
+
+alias(
+    name = "_generic_features",
+    actual = select(dict(
+        [
+            (
+                setting,
+                repo + "//:" + prefix + "features",
+            )
+            for setting, repo, prefix in _GENERIC_PLATFORMS
+        ] + [("//conditions:default", ":unsupported_platform")],
+    )),
+)
+
+alias(
+    name = "features",
+    actual = select(dict(
+        [
+            (
+                setting,
+                repo + "//:" + prefix + "features",
+            )
+            for setting, repo, prefix in _BOARD_PLATFORMS
+        ] + [("//conditions:default", ":_generic_features")],
+    )),
+)
+
+alias(
+    name = "_generic_highgui",
+    actual = select(dict(
+        [
+            (
+                setting,
+                repo + "//:" + prefix + "highgui",
+            )
+            for setting, repo, prefix in _GENERIC_PLATFORMS
+        ] + [("//conditions:default", ":unsupported_platform")],
+    )),
+)
+
+alias(
+    name = "highgui",
+    actual = select(dict(
+        [
+            (
+                setting,
+                repo + "//:" + prefix + "highgui",
+            )
+            for setting, repo, prefix in _BOARD_PLATFORMS
+        ] + [("//conditions:default", ":_generic_highgui")],
+    )),
+)
+
+alias(
+    name = "_generic_video",
+    actual = select(dict(
+        [
+            (
+                setting,
+                repo + "//:" + prefix + "video",
+            )
+            for setting, repo, prefix in _GENERIC_PLATFORMS
+        ] + [("//conditions:default", ":unsupported_platform")],
+    )),
+)
+
+alias(
+    name = "video",
+    actual = select(dict(
+        [
+            (
+                setting,
+                repo + "//:" + prefix + "video",
+            )
+            for setting, repo, prefix in _BOARD_PLATFORMS
+        ] + [("//conditions:default", ":_generic_video")],
+    )),
+)
+
+cc_test(
+    name = "smoke_test",
+    srcs = ["smoke_test.cc"],
+    deps = [":opencv"],
+)
+
+cc_library(
+    name = "unsupported_platform",
+    srcs = ["unsupported_platform.cc"],
+    tags = ["manual"],
+)

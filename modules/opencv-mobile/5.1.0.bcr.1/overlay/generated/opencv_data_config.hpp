@@ -1,0 +1,7 @@
+#ifndef OPENCV_DATA_CONFIG_HPP
+#define OPENCV_DATA_CONFIG_HPP
+
+#define OPENCV_BUILD_DIR "."
+#define OPENCV_DATA_BUILD_DIR_SEARCH_PATHS "."
+
+#endif
