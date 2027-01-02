@@ -12,7 +12,8 @@
     "github:nihui/opencv-mobile"
   ],
   "versions": [
-    "5.1.0"
+    "5.1.0",
+    "5.1.0.bcr.1"
   ],
   "yanked_versions": {}
 }
