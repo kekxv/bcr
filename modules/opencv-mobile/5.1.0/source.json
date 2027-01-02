@@ -1,0 +1,17 @@
+{
+  "url": "https://github.com/nihui/opencv-mobile/releases/download/v38/opencv-mobile-5.1.0.zip",
+  "integrity": "sha256-lUk38PmVyouU7vLqgYwsNLds6SLQIQkWzUVK1eSvf4o=",
+  "strip_prefix": "opencv-mobile-5.1.0",
+  "overlay": {
+    "BUILD.bazel": "sha256-q5NM9b3qGQMiVqMDGzd88B8o9pVPSIr6az1VeVvG4VE=",
+    "MODULE.bazel": "sha256-SbKHorCbCJTGgqrydq0D58evPs9QtoMaK7mMI1lJ528=",
+    "prebuilt.bzl": "sha256-kWQgbnw+/iXi5DqOfhOQ90FkX0WYNIkEuulLpR8GCyk=",
+    "prebuilt_linux_board.BUILD.bazel": "sha256-JEPe7FHd5FN9uVS+9Rl5RaB4tSTGrPCdJ5uR7+GjlZg=",
+    "prebuilt_macos.BUILD.bazel": "sha256-8/jCrK+2P2zPHCjgio8aP2kqtM4IOhGpxs/SuXqoSaw=",
+    "prebuilt_windows.BUILD.bazel": "sha256-G2MT5fzpseewBvhO/QIZnDByHLEYQ8qHgFMTOqR/DBk=",
+    "smoke_test.cc": "sha256-xcGCVEoFIDeH4zJvHUxE7VAkrPAvxR5Bf6yCXANE2xY=",
+    "unsupported_platform.cc": "sha256-saGsarsjM3clmUYw6TqHuy1G5GyDaEBGuUZAQF8iKJQ=",
+    "prebuilt_linux_aarch64.BUILD.bazel": "sha256-+6mTE/75eh8G5kQNhWlubGgL389BuecpeGq1DGThusM=",
+    "prebuilt_linux_glibc.BUILD.bazel": "sha256-iJFP76TkU7IdFBbo3v5nUoNneYd5pCHLBENdrePm5Y4="
+  }
+}

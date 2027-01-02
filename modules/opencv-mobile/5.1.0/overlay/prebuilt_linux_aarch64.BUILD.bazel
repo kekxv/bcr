@@ -1,0 +1,119 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "opencv_headers",
+    hdrs = glob([
+        "include/opencv5/opencv2/**/*.h",
+        "include/opencv5/opencv2/**/*.hpp",
+    ]),
+    strip_include_prefix = "include/opencv5",
+)
+
+cc_library(
+    name = "kleidicv",
+    srcs = ["lib/opencv5/3rdparty/libkleidicv.a"],
+)
+
+cc_library(
+    name = "kleidicv_thread",
+    srcs = ["lib/opencv5/3rdparty/libkleidicv_thread.a"],
+    deps = [":kleidicv"],
+)
+
+cc_library(
+    name = "kleidicv_hal",
+    srcs = ["lib/opencv5/3rdparty/libkleidicv_hal.a"],
+    deps = [
+        ":kleidicv",
+        ":kleidicv_thread",
+    ],
+)
+
+cc_library(
+    name = "core",
+    srcs = ["lib/libopencv_core.a"],
+    linkopts = [
+        "-fopenmp",
+        "-ldl",
+        "-lm",
+        "-lpthread",
+        "-lrt",
+    ],
+    deps = [
+        ":kleidicv_hal",
+        ":opencv_headers",
+    ],
+)
+
+cc_library(
+    name = "geometry",
+    srcs = ["lib/libopencv_geometry.a"],
+    deps = [
+        ":core",
+    ],
+)
+
+cc_library(
+    name = "imgproc",
+    srcs = ["lib/libopencv_imgproc.a"],
+    deps = [
+        ":core",
+        ":geometry",
+    ],
+)
+
+cc_library(
+    name = "photo",
+    srcs = ["lib/libopencv_photo.a"],
+    deps = [
+        ":core",
+        ":geometry",
+        ":imgproc",
+    ],
+)
+
+cc_library(
+    name = "features",
+    srcs = ["lib/libopencv_features.a"],
+    deps = [
+        ":core",
+        ":geometry",
+        ":imgproc",
+    ],
+)
+
+cc_library(
+    name = "highgui",
+    srcs = ["lib/libopencv_highgui.a"],
+    deps = [
+        ":core",
+        ":geometry",
+        ":imgproc",
+    ],
+)
+
+cc_library(
+    name = "video",
+    srcs = ["lib/libopencv_video.a"],
+    deps = [
+        ":core",
+        ":features",
+        ":geometry",
+        ":imgproc",
+    ],
+)
+
+cc_library(
+    name = "opencv",
+    deps = [
+        ":core",
+        ":features",
+        ":geometry",
+        ":highgui",
+        ":imgproc",
+        ":photo",
+        ":video",
+    ],
+)

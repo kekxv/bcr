@@ -4,6 +4,7 @@
 # Bazel module and build files
 **/MODULE.bazel text eol=lf
 **/BUILD.bazel text eol=lf
+*.BUILD.bazel text eol=lf
 *.bzl text eol=lf
 
 # JSON files (source.json, metadata.json, etc.)
